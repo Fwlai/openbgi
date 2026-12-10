@@ -12,6 +12,7 @@ on:
       - "tools/**"
       - "fonts/**"
       - "shaders/**"
+      - "docs/dev/subahibi-android-port.md"
   workflow_dispatch:
 
 permissions:
