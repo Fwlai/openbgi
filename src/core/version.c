@@ -207,6 +207,7 @@ static const struct
 	{"KodomoNoAsobi", "1.616", "6139b78eeb682f01", NULL},
 	{"SenNoHatouTsukisomeNoKouki", "1.636", "65984daa7839388a", NULL},
 	{"Tayutama2AS", "1.640", "3dbb76da6baa9730", NULL},
+	{"SubarashikihibiHD", "1.653", NULL, "Wonderful Everyday Full Voice HD"},
 	{"WakabaironoQuartet", "1.653", "356c723797b811b1", NULL},
 	{"NekoTsukuSakura", "1.654", "5a7697688ca95d06", NULL},
 	// Yoake mae yori Ruri iro na (August), 1.658.2: the Windows 10 release, its PS2 and
