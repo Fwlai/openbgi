@@ -146,3 +146,17 @@ A GitHub Actions workflow was added:
 5. Test the title screen, text, choices, save/load, sound, and movies before calling the port playable.
 
 Do not claim the game works until the user has tested the resulting build on the phone.
+
+
+## Resume audit and packaging cleanup (2026-12-10)
+
+- Re-inspected the repository tree, branch history, workflow runs, Android core, and the libretro player/build documentation.
+- The successful build is GitHub Actions run [48539194432](https://github.com/Fwlai/openbgi/actions/runs/48539194432), run 4, built from source commit `cf23f1d43dcaf3e443845b01d348b11ede29c7e8`. All build steps succeeded, including NDK setup, static FreeType, FFmpeg, OpenBGI core compilation, AArch64 verification, packaging, and artifact upload.
+- Artifact ID: `16403013403`; artifact name: `subahibi-openbgi-libretro-arm64`; it is not expired at the time of this audit.
+- Downloaded and inspected the artifact. The Actions download was a ZIP containing another ZIP. The inner package contains `openbgi_libretro_android.so` (39,925,440 bytes), `openbgi_libretro.info`, and `INSTALL.txt`.
+- Verified core SHA-256: `27d484a19a57d89c1f7b951cce40f2bb8602bea1d9a7647363eb430293ff9a0e`; ELF64, AArch64, Android API 28, NDK r27c.
+- A clean one-level package was prepared for the user as `SubaHibi-OpenBGI-libretro-arm64-clean.zip`; SHA-256: `8df29ed4671be3726bb67d594b2e5d10273b23992cfdd01fcbab352af4e3a466`. It contains the same verified core, info file, and install instructions.
+- Fixed `.github/workflows/android-libretro.yml` so future Actions artifacts upload the staged files directly (`package/*`) instead of uploading a ZIP inside the Actions ZIP. Workflow cleanup commit: `85f48f036f076495c860f0c05f72bafd164f109a`.
+- Branch head after the workflow cleanup: `85f48f036f076495c860f0c05f72bafd164f109a`.
+- The source build is confirmed successful, but the game itself has **not** yet been tested on the user's phone. The 1.653 profile selected for the game's 1.647 engine remains a compatibility hypothesis until runtime testing.
+- Next step: install the clean ARM64 core in RetroArch, load the existing game's `ipl._bp`, and record the next screen/error exactly. Do not redownload or re-extract the game.
