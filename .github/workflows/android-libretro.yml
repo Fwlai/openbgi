@@ -95,9 +95,16 @@ jobs:
           cat > package/INSTALL.txt <<'EOF'
           OpenBGI libretro core for Android ARM64.
 
-          Install the .so into RetroArch's cores directory and the .info into
-          its info directory. Then load the OpenBGI core and select the folder
-          containing the game's extracted BGI files (system.arc, ipl._bp, etc.).
+          Install openbgi_libretro_android.so in RetroArch's Cores directory
+          and openbgi_libretro.info in its Core Info directory (both locations
+          are shown in Settings > Directory). Alternatively, put the .so in
+          RetroArch's Downloads directory and use Load Core > Install or
+          Restore a Core.
+
+          Load the OpenBGI core, choose Load Content, then select ipl._bp
+          (or another supported file such as system.arc) inside the extracted
+          game folder. The core uses that file's parent folder as the game
+          directory.
 
           The core contains the OpenBGI engine only. It does not contain game
           archives, scripts, artwork, audio or other copyrighted game data.
