@@ -160,3 +160,37 @@ Do not claim the game works until the user has tested the resulting build on the
 - Branch head after the workflow cleanup: `85f48f036f076495c860f0c05f72bafd164f109a`.
 - The source build is confirmed successful, but the game itself has **not** yet been tested on the user's phone. The 1.653 profile selected for the game's 1.647 engine remains a compatibility hypothesis until runtime testing.
 - Next step: install the clean ARM64 core in RetroArch, load the existing game's `ipl._bp`, and record the next screen/error exactly. Do not redownload or re-extract the game.
+
+
+## First successful Android runtime test (2026-12-10)
+
+**Confirmed by the user on the target Android phone: the exact Full Voice HD English-patched game now launches and runs through the OpenBGI libretro core in RetroArch.** This is the first successful end-to-end runtime test, not merely a successful compile.
+
+Observed and confirmed:
+- The game launches from the user's existing extracted directory; no re-download or re-extraction was needed.
+- The running game is the intended English-patched Full Voice HD edition, with English game text and Japanese voice acting.
+- The user confirmed that the game's picture, audio, and save functionality work.
+- The tested input file is `ipl._bp` in the root of the existing game directory:
+  `/storage/emulated/0/Games/SubaHibi/r66338/Subahibi FVHD Full English/`.
+
+### Important launch-path finding
+
+- When the user selected the content through the Android system file picker, RetroArch/OpenBGI failed with:
+  `The specified file [ : ipl._bp ] does not exist`.
+- The same game launched successfully after selecting `ipl._bp` through RetroArch's **built-in file browser** instead of the Android system file picker.
+- The likely issue is how the Android picker hands off a content URI or path to the libretro core, but this has not yet been proven from logs. Treat this as a reproducible workaround, not a confirmed root-cause diagnosis.
+- Working launch sequence:
+  1. Load the installed OpenBGI core in RetroArch.
+  2. Open **Load Content**.
+  3. Use RetroArch's own built-in file browser to navigate to the existing game folder.
+  4. Select `ipl._bp`.
+- The file extension filter initially hid the game's files. Disabling the filter made `ipl._bp` visible.
+- Do not use the Android system file picker for this game with the current core build; use RetroArch's internal browser.
+- The earlier `No Core Available` message occurred during the user's attempts to associate/load content. The final successful launch used the already-installed OpenBGI core. The `.info` file is core metadata; it is not game content and should not be confused with the launch-path workaround.
+
+### Updated project status
+
+- **Milestone achieved: game boots and is playable on Android through RetroArch/OpenBGI.**
+- The earlier “not yet tested” statements in this log are superseded by this runtime result.
+- Keep the successful source branch and build intact. Do not change unrelated repositories or merge this work into `main` without a separate reason.
+- Next engineering work should focus on making the Android system picker path robust, checking longer-session stability and movie playback, and documenting any remaining compatibility issues. Do not risk the working setup merely to improve the picker; preserve this known-good build as the baseline.
