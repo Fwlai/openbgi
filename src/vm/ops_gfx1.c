@@ -46,6 +46,26 @@
 // 91 00 .. 91 0D : switches of the later builds (stored, see docs/dev/versions.md)
 // -------------------------------------------------------------------------
 
+/* 91 0A (1.653 on): feature, enabled →
+ * The two legacy renderer features are accepted but have no counterpart
+ * in OpenBGI. The original rejects every other feature identifier. */
+static int Opcode_Gfx1_SetInternalFeature(OpenBGI_t* o, Thread_t* t)
+{
+	int enabled = (int)Thread_Pop(t);
+	uint32_t feature = Thread_Pop(t);
+
+	switch(feature)
+	{
+		case 0x01220000: // legacy renderer optimization 1
+		case 0x80111600: // legacy renderer optimization 2
+			break;
+		default:
+			GFX_ERROR(o, t, "This hardware does not support required function.");
+	}
+	(void)enabled;
+	return 0;
+}
+
 /* 91 00 (1.653 on): on →
  * A flag of that build's frame presentation: when set, the frame is
  * presented even without a pending request.  Stored only; the display
@@ -1359,6 +1379,7 @@ static int Opcode_Gfx1_SetKeyMap(OpenBGI_t* o, Thread_t* t) // 91 BF: no, action
 void Vm_Optable91Init(OpenBGI_t* o)
 {
 	static const OpEntry_t ops[] = {
+		{0x0A, Opcode_Gfx1_SetInternalFeature, GEN_1_653, GEN_LAST},
 		{0x00, Opcode_Gfx1_SetPresentAlways, GEN_1_653, GEN_LAST},
 		{0x06, Opcode_Gfx1_SetGlobalOffset, GEN_1_616, GEN_LAST},
 		{0x55, Opcode_Gfx1_SpriteLinkMask, GEN_1_529, GEN_LAST},
