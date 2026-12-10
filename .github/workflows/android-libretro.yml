@@ -1,0 +1,104 @@
+name: Android ARM64 libretro core
+
+on:
+  push:
+    branches:
+      - subahibi-hd-android
+    paths:
+      - ".github/workflows/android-libretro.yml"
+      - "src/**"
+      - "include/**"
+      - "Makefile"
+      - "tools/**"
+      - "fonts/**"
+      - "shaders/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config python3 curl xz-utils nasm yasm zip
+
+      - name: Install Android NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install NDK r27
+        run: |
+          sdkmanager --install "ndk;27.2.12479018"
+          echo "ANDROID_NDK=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
+
+      - name: Build static FreeType for Android arm64
+        shell: bash
+        run: |
+          set -euo pipefail
+          DEPS="$GITHUB_WORKSPACE/deps/android"
+          mkdir -p "$DEPS/arm64"
+          TC="$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          curl --fail --location --retry 3 \
+            https://download.savannah.gnu.org/releases/freetype/freetype-2.14.1.tar.xz \
+            -o /tmp/freetype.tar.xz
+          tar -xf /tmp/freetype.tar.xz -C /tmp
+          cd /tmp/freetype-2.14.1
+          ./configure \
+            --host=aarch64-linux-android \
+            --prefix="$DEPS/arm64" \
+            --disable-shared --enable-static \
+            --without-zlib --without-bzip2 --without-png \
+            --without-harfbuzz --without-brotli \
+            CC="$TC/aarch64-linux-android28-clang" \
+            AR="$TC/llvm-ar" \
+            RANLIB="$TC/llvm-ranlib" \
+            CFLAGS="-O2 -fPIC"
+          make -j"$(nproc)"
+          make install
+          test -f "$DEPS/arm64/lib/libfreetype.a"
+          test -f "$DEPS/arm64/lib/pkgconfig/freetype2.pc"
+
+      - name: Build FFmpeg and OpenBGI libretro core
+        shell: bash
+        run: |
+          set -euo pipefail
+          make ffmpeg PLATFORM=android ARCH=arm64 ANDROID_NDK="$ANDROID_NDK" ANDROID_DEPS="$GITHUB_WORKSPACE/deps/android" VORBIS=stb
+          make libretro PLATFORM=android ARCH=arm64 ANDROID_NDK="$ANDROID_NDK" ANDROID_DEPS="$GITHUB_WORKSPACE/deps/android" VORBIS=stb
+          CORE="bin/android/libretro-arm64/openbgi_libretro_android.so"
+          INFO="bin/android/libretro-arm64/openbgi_libretro.info"
+          test -s "$CORE"
+          test -s "$INFO"
+          "$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h "$CORE" | grep -q "AArch64"
+
+      - name: Package core
+        run: |
+          mkdir -p package
+          cp bin/android/libretro-arm64/openbgi_libretro_android.so package/
+          cp bin/android/libretro-arm64/openbgi_libretro.info package/
+          cat > package/INSTALL.txt <<'EOF'
+          OpenBGI libretro core for Android ARM64.
+
+          Install the .so into RetroArch's cores directory and the .info into
+          its info directory. Then load the OpenBGI core and select the folder
+          containing the game's extracted BGI files (system.arc, ipl._bp, etc.).
+
+          The core contains the OpenBGI engine only. It does not contain game
+          archives, scripts, artwork, audio or other copyrighted game data.
+          EOF
+          cd package
+          zip -9 ../SubaHibi-OpenBGI-libretro-arm64.zip *
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: subahibi-openbgi-libretro-arm64
+          path: SubaHibi-OpenBGI-libretro-arm64.zip
+          if-no-files-found: error
+          retention-days: 30
