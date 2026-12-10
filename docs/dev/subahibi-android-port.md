@@ -121,16 +121,28 @@ A GitHub Actions workflow was added:
 - The workflow file is present on `main` so GitHub Actions can discover it, and also on `subahibi-hd-android`.
 - It installs NDK `27.2.12479018`, builds static FreeType 2.14.1, builds FFmpeg, builds the ARM64 core, and packages the core plus its `.info` file.
 - Expected artifact name: `subahibi-openbgi-libretro-arm64`.
-- The workflow has **not yet completed a build**. No working core or APK has been produced or tested yet.
-- If Actions are disabled for this fork, the user may need to enable them in the repository's Actions tab before a run can start.
+- First three CI attempts exposed workflow setup issues, not game-engine failures:
+  - Run 1: the setup action attempted to install the obsolete Android SDK package `tools`.
+  - Run 2: same obsolete-package failure.
+  - Run 3: `yes | sdkmanager --licenses` returned a broken-pipe status under Bash `pipefail`.
+- Both workflow issues were corrected. **Run 4 succeeded**:
+  - Run: [48539194432](https://github.com/Fwlai/openbgi/actions/runs/48539194432)
+  - Built source commit: `cf23f1d43dcaf3e443845b01d348b11ede29c7e8`
+  - Artifact ID: `16403013403`, artifact name: `subahibi-openbgi-libretro-arm64`
+  - Artifact archive SHA-256: `1039ce27a44e186ea7bfcaaa6dc72d145dc226ffdf0fbe371459c9e2760cd0ff`
+  - The package contains `openbgi_libretro_android.so`, `openbgi_libretro.info`, and `INSTALL.txt`.
+  - Core size: 39,925,440 bytes. Verified as ELF64, AArch64, Android API 28, built with NDK r27c (27.2.12479018).
+  - Core SHA-256: `27d484a19a57d89c1f7b951cce40f2bb8602bea1d9a7647363eb430293ff9a0e`.
+  - User-facing package ZIP SHA-256: `10cb6786915a599e00217c96f09c99fbb5fc55b5b490ec1b24714f2ce7d60082`.
+- The GitHub Actions artifact expires on 2027-01-09. A copy of the package was also materialized in the current ChatGPT conversation for direct download.
+- This is a successful **core build**, not yet a successful game run. No standalone APK was built.
 
 ## Current status and next steps
 
-1. Confirm GitHub Actions is enabled and check the first Android ARM64 workflow run.
-2. Fix build errors from actual logs; do not guess at missing dependencies.
-3. When the artifact is available, install the custom libretro core in RetroArch on Android and point it at the existing extracted game folder.
-4. Verify that the engine selects profile 1.653 and gets past opcode `91 0A`.
-5. Record each subsequent error verbatim, inspect its exact opcode/format, implement only the required behavior, rebuild, and repeat.
-6. Test the title screen, text, choices, save/load, sound, and movies before calling the port playable.
+1. Install the Android ARM64 libretro core in RetroArch using the supplied ZIP. The core and info file must both be installed.
+2. Load the OpenBGI core, choose Load Content, and select `ipl._bp` (or another supported file such as `system.arc`) inside the existing extracted game folder. The parent folder is used as the game directory.
+3. Verify that the engine selects profile 1.653 and gets past opcode `91 0A`.
+4. Record each subsequent error verbatim, inspect its exact opcode/format, implement only the required behavior, rebuild, and repeat.
+5. Test the title screen, text, choices, save/load, sound, and movies before calling the port playable.
 
 Do not claim the game works until the user has tested the resulting build on the phone.
