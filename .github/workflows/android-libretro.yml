@@ -29,7 +29,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config python3 curl xz-utils nasm yasm zip
+          sudo apt-get install -y build-essential pkg-config python3 curl xz-utils nasm yasm
 
       - name: Install Android NDK
         shell: bash
@@ -87,7 +87,7 @@ jobs:
           test -s "$INFO"
           "$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h "$CORE" | grep -q "AArch64"
 
-      - name: Package core
+      - name: Stage core files
         run: |
           mkdir -p package
           cp bin/android/libretro-arm64/openbgi_libretro_android.so package/
@@ -109,13 +109,11 @@ jobs:
           The core contains the OpenBGI engine only. It does not contain game
           archives, scripts, artwork, audio or other copyrighted game data.
           EOF
-          cd package
-          zip -9 ../SubaHibi-OpenBGI-libretro-arm64.zip *
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: subahibi-openbgi-libretro-arm64
-          path: SubaHibi-OpenBGI-libretro-arm64.zip
+          path: package/*
           if-no-files-found: error
           retention-days: 30
